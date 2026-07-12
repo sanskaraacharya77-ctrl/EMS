@@ -13,10 +13,17 @@ INPUT_CLASS = "form-control"
 
 
 class RegisterForm(UserCreationForm):
-    full_name = forms.CharField(max_length=100, widget=forms.TextInput(
-        attrs={"class": INPUT_CLASS, "placeholder": "Jane Doe"}))
-    email = forms.EmailField(widget=forms.EmailInput(
-        attrs={"class": INPUT_CLASS, "placeholder": "jane@example.com"}))
+    full_name = forms.CharField(
+        max_length=100,
+        widget=forms.TextInput(
+            attrs={"class": INPUT_CLASS, "placeholder": "Jane Doe"}
+        ),
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(
+            attrs={"class": INPUT_CLASS, "placeholder": "jane@example.com"}
+        )
+    )
 
     class Meta:
         model = User
@@ -25,11 +32,24 @@ class RegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].widget.attrs.update(
-            {"class": INPUT_CLASS, "placeholder": "janedoe"})
+            {"class": INPUT_CLASS, "placeholder": "janedoe"}
+        )
         self.fields["password1"].widget.attrs.update(
-            {"class": INPUT_CLASS, "placeholder": "••••••••"})
+            {"class": INPUT_CLASS, "placeholder": "••••••••"}
+        )
         self.fields["password2"].widget.attrs.update(
-            {"class": INPUT_CLASS, "placeholder": "••••••••"})
+            {"class": INPUT_CLASS, "placeholder": "••••••••"}
+        )
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data["email"]
+        user.first_name = self.cleaned_data["full_name"]
+
+        if commit:
+            user.save()
+
+        return user
 
 
 class LoginForm(forms.Form):
